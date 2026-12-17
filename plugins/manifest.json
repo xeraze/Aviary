@@ -1,0 +1,152 @@
+{
+    "groups": [
+        {
+            "id": "logs",
+            "title": "Логи",
+            "title_en": "Logs"
+        },
+        {
+            "id": "chat",
+            "title": "Сообщения",
+            "title_en": "Messages"
+        },
+        {
+            "id": "network",
+            "title": "Сеть",
+            "title_en": "Network"
+        },
+        {
+            "id": "privacy",
+            "title": "Приватность",
+            "title_en": "Privacy"
+        },
+        {
+            "id": "friends",
+            "title": "Друзья",
+            "title_en": "Friends"
+        }
+    ],
+    "plugins": [
+        {
+            "id": "messageLogger",
+            "title": "MessageLogger",
+            "desc": "Хранит удалённые и изменённые сообщения",
+            "desc_en": "Keeps deleted and edited messages",
+            "group": "logs",
+            "origin": "vencord",
+            "screen": "logs",
+            "subs": [
+                {
+                    "key": "logDeletes",
+                    "label": "Логировать удалённые",
+                    "label_en": "Log deleted messages"
+                },
+                {
+                    "key": "logEdits",
+                    "label": "Логировать правки",
+                    "label_en": "Log edits"
+                }
+            ]
+        },
+        {
+            "id": "cacheSync",
+            "title": "Cache Sync",
+            "desc": "Подтягивает историю и названия каналов из кэша Phoenix",
+            "desc_en": "Backfills history and channel names from the Phoenix cache",
+            "group": "logs",
+            "origin": "custom"
+        },
+        {
+            "id": "noTrack",
+            "title": "NoTrack",
+            "desc": "Блокирует телеметрию: /science, /track, /metrics",
+            "desc_en": "Blocks telemetry: /science, /track, /metrics",
+            "group": "privacy",
+            "origin": "network"
+        },
+        {
+            "id": "fixImages",
+            "title": "FixImagesQuality",
+            "desc": "Открывает картинки в оригинале, без превью-параметров",
+            "desc_en": "Loads full-size images without preview parameters",
+            "group": "chat",
+            "origin": "vencord"
+        },
+        {
+            "id": "silentTyping",
+            "title": "SilentTyping",
+            "desc": "Не отправляет «печатает…» в каналы",
+            "desc_en": "Does not send typing indicators",
+            "group": "network",
+            "origin": "vencord"
+        },
+        {
+            "id": "noReplyMention",
+            "title": "NoReplyMention",
+            "desc": "При ответе не пингует автора сообщения",
+            "desc_en": "Does not ping the author when replying",
+            "group": "chat",
+            "origin": "vencord",
+            "note": "Снимает пинг; галочка в Phoenix не меняется",
+            "note_en": "Removes the ping; the Phoenix checkbox is unchanged"
+        },
+        {
+            "id": "disableImageProxy",
+            "title": "DisableImageProxy",
+            "desc": "Прямые ссылки CDN вместо медиа-прокси Discord",
+            "desc_en": "Uses direct CDN links instead of Discord's media proxy",
+            "group": "chat",
+            "origin": "network",
+            "note": "Меняет ответы API. Выключи, если сообщения перестали грузиться",
+            "note_en": "Rewrites API responses. Disable if messages stop loading"
+        },
+        {
+            "id": "suppressEmbeds",
+            "title": "SuppressEmbeds",
+            "desc": "Ссылки в отправляемых сообщениях не разворачиваются",
+            "desc_en": "Links in outgoing messages are not unfurled",
+            "group": "chat",
+            "origin": "vencord"
+        },
+        {
+            "id": "noEmbeds",
+            "title": "NoEmbeds",
+            "desc": "Убирает карточки-превью ссылок в чужих сообщениях",
+            "desc_en": "Removes link previews from incoming messages",
+            "group": "chat",
+            "origin": "network"
+        },
+        {
+            "id": "fixYoutubeEmbeds",
+            "title": "BetterYoutubeEmbeds",
+            "desc": "Чинит YouTube-вставки (youtube-nocookie → youtube.com)",
+            "desc_en": "Fixes YouTube embeds (youtube-nocookie to youtube.com)",
+            "group": "chat",
+            "origin": "vencord"
+        },
+        {
+            "id": "noReferrer",
+            "title": "NoReferrer",
+            "desc": "Не отправляет Referer в запросах к Discord",
+            "desc_en": "Does not send Referer in requests to Discord",
+            "group": "privacy",
+            "origin": "network"
+        },
+        {
+            "id": "anonymiseFiles",
+            "title": "AnonymiseFileNames",
+            "desc": "Случайные имена у загружаемых файлов (расширение сохраняется)",
+            "desc_en": "Random names for uploaded files (extension is kept)",
+            "group": "privacy",
+            "origin": "vencord"
+        },
+        {
+            "id": "relationshipNotifier",
+            "title": "RelationshipNotifier",
+            "desc": "Уведомляет о заявках в друзья и удалении из друзей",
+            "desc_en": "Notifies about friend requests and removed friends",
+            "group": "friends",
+            "origin": "vencord"
+        }
+    ]
+}

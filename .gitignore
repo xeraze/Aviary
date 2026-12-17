@@ -1,0 +1,12 @@
+# runtime data and local state
+data/
+*.sqlite3
+*.log
+
+# build output
+dist/
+build/signing/
+manager/Aviary.exe
+manager/Microsoft.Web.WebView2.Core.dll
+manager/Microsoft.Web.WebView2.WinForms.dll
+manager/WebView2Loader.dll

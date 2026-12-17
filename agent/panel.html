@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Aviary</title>
+<style>
+    :root {
+        --bg: #0c0e12;
+        --card: #161a22;
+        --card-hi: #1b202a;
+        --line: #252b36;
+        --line-hi: #313949;
+        --text: #e9ebf1;
+        --muted: #8d95a6;
+        --faint: #626a7a;
+        --accent: #7c9cff;
+        --accent2: #a78bfa;
+        --danger: #ff6b6b;
+        --ok: #4fd39a;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+        margin: 0;
+        background: radial-gradient(1200px 500px at 80% -180px, #1a2033 0%, transparent 60%), var(--bg);
+        color: var(--text);
+        font: 13.5px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+    }
+    .shell { max-width: 780px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-thumb { background: #2a3140; border-radius: 8px; border: 3px solid transparent; background-clip: content-box; }
+    ::-webkit-scrollbar-thumb:hover { background: #3a4356; background-clip: content-box; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    header { padding: 14px 18px 8px; flex: 0 0 auto; }
+    .top { display: flex; align-items: center; gap: 10px; }
+    .status { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted);
+        background: #141822; border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .status.off .dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .status.off { color: #ffb0b0; }
+    .spacer { flex: 1; }
+    .iconbtn {
+        width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line);
+        background: var(--card); color: var(--muted); display: grid; place-items: center;
+        cursor: pointer; transition: .15s;
+    }
+    .iconbtn:hover { color: var(--text); border-color: var(--line-hi); background: var(--card-hi); }
+    .iconbtn:active { transform: scale(.94); }
+    .iconbtn svg { width: 15px; height: 15px; }
+
+    /* nav */
+    nav { display: flex; gap: 4px; padding: 8px 18px 8px; flex: 0 0 auto; }
+    .tab {
+        flex: 1; text-align: center; padding: 7px 6px; border-radius: 9px; border: 1px solid transparent;
+        background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer;
+        transition: background .15s, color .15s, border-color .15s; white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); background: #151a23; }
+    .tab.active { color: var(--text); background: #1c2230; border-color: #2c3547; box-shadow: inset 0 1px 0 #ffffff08; }
+
+    main { flex: 1; overflow-y: auto; padding: 4px 18px 24px; display: flex; flex-direction: column; gap: 9px; }
+    main.hidden { display: none; }
+
+    /* --- home --- */
+    .hero {
+        background: linear-gradient(135deg, #1a2236, #171a24 60%);
+        border: 1px solid #2b3450; border-radius: 14px; padding: 14px 16px;
+    }
+    .hero h2 { margin: 0 0 3px; font-size: 15px; font-weight: 600; }
+    .hero p { margin: 0; color: var(--muted); font-size: 12px; }
+    .card { background: linear-gradient(180deg, #171b24, #14171f); border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; }
+    .card h3 { margin: 0 0 9px; font-size: 12px; font-weight: 600; color: var(--muted);
+        letter-spacing: .5px; text-transform: uppercase; }
+    .link { color: var(--accent); background: none; border: 0; font: inherit; font-size: 12px; cursor: pointer; padding: 4px 0 0; }
+    .link:hover { text-decoration: underline; }
+    .langseg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); background: #12161e; border-radius: 10px; }
+    .langopt { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11.5px; padding: 5px 11px; border-radius: 8px; cursor: pointer; transition: background .15s, color .15s; }
+    .langopt:hover { color: var(--text); }
+    .langopt.active { color: var(--text); background: #25304a; box-shadow: inset 0 0 0 1px #ffffff0a; }
+    .rel { border-top: 1px solid var(--line); }
+    .rel:first-child { border-top: 0; }
+    .rel summary { cursor: pointer; padding: 8px 0; font-size: 12.5px; color: var(--text); list-style: none; }
+    .rel summary::-webkit-details-marker { display: none; }
+    .rel summary .muted { color: var(--muted); font-weight: 400; margin-left: 7px; font-size: 11px; }
+    .relnotes {
+        margin: 0 0 10px; white-space: pre-wrap; font: inherit; font-size: 11.5px;
+        line-height: 1.55; color: var(--muted); max-height: 260px; overflow: auto;
+    }
+    .relhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+        margin: 10px 0 4px; color: var(--muted); font-size: 11.5px; }
+    .ext { color: var(--accent); font-size: 11.5px; text-decoration: none; white-space: nowrap; }
+    .ext:hover { text-decoration: underline; }
+    .gtitle .ext { float: right; text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .btn:disabled { opacity: .55; cursor: default; transform: none; }
+    .btn {
+        flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line-hi);
+        background: #1a2030; color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; transition: .15s;
+    }
+    .btn:hover { background: #20283a; border-color: #3c4a68; }
+    .btn:active { transform: scale(.98); }
+    .btn.auto { flex: 0 0 auto; padding: 6px 12px; font-size: 12px; }
+
+    /* --- logs --- */
+    .subtabs { display: flex; gap: 6px; }
+    .subtab { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
+        background: #12161e; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; transition: .15s; }
+    .subtab:hover { color: var(--text); }
+    .subtab.active { color: #dfe6ff; background: #1e2740; border-color: #3a4d7d; }
+    .tools { display: flex; gap: 8px; align-items: center; }
+    .search { flex: 1; position: relative; }
+    .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--faint); }
+    .search input {
+        width: 100%; background: #12161e; border: 1px solid var(--line); color: var(--text);
+        padding: 8px 10px 8px 32px; border-radius: 10px; outline: none; font: inherit; font-size: 12.5px;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .search input::placeholder { color: var(--faint); }
+    .search input:focus { border-color: #4b5c8a; box-shadow: 0 0 0 3px #4b5c8a22; }
+
+    .msg {
+        display: flex; gap: 11px; background: linear-gradient(180deg, #171b24, #14171f);
+        border: 1px solid var(--line); border-radius: 13px; padding: 11px 13px;
+        transition: border-color .15s, background .15s;
+    }
+    .msg:hover { border-color: #303848; background: linear-gradient(180deg, #1a1f2a, #151922); }
+    .av { width: 34px; height: 34px; border-radius: 50%; flex: 0 0 34px; display: grid; place-items: center;
+        font-weight: 600; font-size: 14px; color: #fff; margin-top: 1px; }
+    .body { flex: 1; min-width: 0; }
+    .meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 3px; }
+    .author { font-weight: 600; font-size: 13px; }
+    .chan { color: #9db4ff; background: #1b2334; border-radius: 6px; padding: 1px 6px; font-size: 11px; max-width: 100%;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .time { color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .badge { font-size: 10.5px; font-weight: 600; padding: 1.5px 7px; border-radius: 999px; letter-spacing: .2px; }
+    .badge.del { color: #ffb4b4; background: #3a1d22; border: 1px solid #55262d; }
+    .badge.ed { color: #b8f0d6; background: #163127; border: 1px solid #1f4a38; }
+    .content { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.5; }
+    .content.strike { color: var(--muted); text-decoration: line-through; }
+    .arrow { color: var(--faint); font-size: 11px; margin: 3px 0; }
+    .atts { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .atts a { font-size: 11px; color: var(--accent); text-decoration: none; background: #182031; border: 1px solid #243049;
+        padding: 2px 8px; border-radius: 7px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .atts a:hover { border-color: #38508a; }
+    .empty { color: var(--muted); text-align: center; padding: 48px 20px; font-size: 12.5px; }
+    .empty svg { width: 30px; height: 30px; opacity: .35; display: block; margin: 0 auto 10px; }
+
+    /* --- plugins & settings --- */
+    .group { margin-top: 4px; }
+    .group:first-child { margin-top: 0; }
+    .gtitle { color: var(--faint); font-size: 10.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; padding: 0 3px 7px; }
+    .pcard { background: linear-gradient(180deg, #171b24, #14171f); border: 1px solid var(--line); border-radius: 13px; padding: 11px 13px; margin-bottom: 7px; transition: border-color .15s; }
+    .pcard:hover { border-color: #303848; }
+    .prow { display: flex; align-items: center; gap: 12px; }
+    .prow .grow { flex: 1; min-width: 0; }
+    .ptitle { font-size: 13px; font-weight: 600; }
+    .phits { display: none; font-size: 10px; color: var(--ok); background: #163127; border: 1px solid #1f4a38;
+        border-radius: 999px; padding: 0 6px; margin-left: 7px; vertical-align: 1px; }
+    .pdesc { color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+    .subs { margin: 9px 0 0 2px; padding-left: 12px; border-left: 1px solid #2a3242; display: flex; flex-direction: column; gap: 7px; }
+    .subrow { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+    .subrow .grow { flex: 1; }
+    .subrow.off { opacity: .45; }
+    .hint { color: var(--faint); font-size: 11.5px; padding: 2px 4px; }
+
+    .folder { margin-bottom: 9px; }
+    .folder-head {
+        display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px 4px 7px;
+        background: none; border: 0; color: var(--faint); font: inherit; font-size: 10.5px;
+        font-weight: 700; letter-spacing: .8px; text-transform: uppercase; cursor: pointer;
+        transition: color .15s;
+    }
+    .folder-head:hover { color: var(--text); }
+    .chev { width: 12px; height: 12px; transition: transform .15s ease; opacity: .8; }
+    .chev.open { transform: rotate(90deg); }
+    .fcount { margin-left: auto; font-size: 10.5px; font-weight: 600; letter-spacing: 0;
+        color: var(--faint); background: #141822; border: 1px solid var(--line);
+        border-radius: 999px; padding: 0 7px; }
+    .folder-body { animation: viewIn .15s ease-out both; }
+    .extbar { display: flex; align-items: center; gap: 8px; padding: 0 4px 8px; }
+    .extbar .link { padding: 0; }
+    .extbar .hint { padding: 0; }
+    .origin { font-size: 9.5px; font-weight: 600; letter-spacing: .3px; color: var(--faint);
+        background: #141822; border: 1px solid var(--line); border-radius: 999px;
+        padding: 1px 6px; margin-left: 7px; vertical-align: 2px; }
+    .origin.v { color: #c3b5ff; background: #1d1a2e; border-color: #37305a; }
+    .origin.x { color: #ffd28a; background: #2b2418; border-color: #4a3d26; }
+    .statusbad { font-size: 9.5px; font-weight: 600; color: #ffb4b4; background: #3a1d22;
+        border: 1px solid #55262d; border-radius: 999px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+    .pnote { color: #7a849b; font-size: 10.8px; margin-top: 3px; line-height: 1.35; }
+    .popen { margin-top: 5px; padding: 0; font-size: 11.5px; }
+
+    #pdetail { display: flex; flex-direction: column; gap: 9px; }
+    #pdetail.hidden, #plist.hidden, #ptools.hidden { display: none; }
+    .back { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; background: none;
+        border: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; padding: 2px 2px;
+        transition: color .15s; }
+    .back:hover { color: var(--text); }
+    .back svg { width: 14px; height: 14px; }
+    .logscreen { padding: 12px 14px 14px; }
+    .loghead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px; margin-bottom: 9px; }
+    .loghead h3 { margin: 0; }
+    .logscreen .tools { margin-bottom: 9px; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px; }
+    .filters input {
+        width: 100%; min-width: 0; background: #12161e; border: 1px solid var(--line);
+        color: var(--text); padding: 7px 9px; border-radius: 9px; outline: none;
+        font: inherit; font-size: 12px; color-scheme: dark; transition: border-color .15s;
+    }
+    .filters input:focus { border-color: #4b5c8a; }
+    .filters input::placeholder { color: var(--faint); }
+    .fdate { display: flex; align-items: center; gap: 6px; color: var(--faint); font-size: 11px; min-width: 0; }
+    .fdate input { flex: 1; padding: 6px 8px; }
+    .filters .btn { padding: 7px 9px; font-size: 12px; }
+    #list { display: flex; flex-direction: column; gap: 8px; }
+
+    /* switch */
+    .sw { position: relative; width: 38px; height: 22px; flex: 0 0 38px; display: inline-block; cursor: pointer; }
+    .sw input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .sw i { position: absolute; inset: 0; border-radius: 999px; background: #2b3240; transition: .18s; border: 1px solid #363e4f; }
+    .sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+        background: #99a2b5; transition: .18s; box-shadow: 0 1px 3px #0006; }
+    .sw input:checked + i { background: linear-gradient(135deg, #5f7dff, #9b7bff); border-color: transparent; }
+    .sw input:checked + i::after { left: 18px; background: #fff; }
+    .sw input:focus-visible + i { box-shadow: 0 0 0 3px #7c9cff33; }
+    .sw input:disabled + i { opacity: .4; }
+
+    .banner { display: none; margin: 0 18px 6px; padding: 10px 12px; border-radius: 11px;
+        background: #2a1a1d; border: 1px solid #4a262c; color: #ffc0c0; font-size: 12px; flex: 0 0 auto; }
+    .banner.show { display: block; }
+    .banner b { color: #fff; }
+    .toast {
+        position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 12px);
+        background: #1d2432; border: 1px solid #33405a; color: var(--text);
+        padding: 7px 14px; border-radius: 10px; font-size: 12px; opacity: 0; pointer-events: none;
+        transition: .2s; box-shadow: 0 8px 24px #0008;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    main.view-enter { animation: viewIn .17s ease-out both; }
+    .tab { position: relative; overflow: hidden; }
+    .tab::after {
+        content: ""; position: absolute; left: 50%; right: 50%; bottom: 3px; height: 2px; border-radius: 2px;
+        background: linear-gradient(90deg, var(--accent), var(--accent2)); opacity: 0;
+        transition: left .18s ease, right .18s ease, opacity .18s ease;
+    }
+    .tab.active::after { left: 30%; right: 30%; opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+    }
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+    <div class="top">
+        <span class="status" id="status"><span class="dot"></span><span id="statusText" data-i18n="status.connecting">connecting</span></span>
+        <span class="spacer"></span>
+        <button class="iconbtn" id="refresh" data-i18n-title="refresh.title" title="Refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+        </button>
+        <button class="iconbtn" id="weblog" data-i18n-title="weblog.title" title="Open the full log in a browser">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>
+        </button>
+    </div>
+</header>
+
+<div class="banner" id="banner" data-i18n-html="banner"><b>Proxy offline.</b> Reopen the manager to restart it.</div>
+
+<nav>
+    <button class="tab active" data-view="home" data-i18n="nav.home">Home</button>
+    <button class="tab" data-view="plugins" data-i18n="nav.plugins">Plugins</button>
+    <button class="tab" data-view="settings" data-i18n="nav.settings">Settings</button>
+</nav>
+
+<main id="home"></main>
+
+<main id="plugins" class="hidden">
+    <div class="tools" id="ptools">
+        <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="pq" type="search" data-i18n-ph="plugins.search" placeholder="Find a plugin by name or description" />
+        </div>
+    </div>
+    <div id="plist"></div>
+    <div id="pdetail" class="hidden"></div>
+</main>
+<main id="settings" class="hidden"></main>
+
+<div class="toast" id="toast" data-i18n="toast.saved">saved</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const views = { home: $("home"), plugins: $("plugins"), settings: $("settings") };
+let listEl = null;
+const plistEl = $("plist");
+const ptoolsEl = $("ptools");
+const pdetailEl = $("pdetail");
+const pqEl = $("pq");
+const statsEl = null;
+let qEl = null;
+const bannerEl = $("banner");
+const statusEl = $("status");
+const statusText = $("statusText");
+const toastEl = $("toast");
+
+let view = "home";
+let kind = "deleted";
+let cfg = null;
+let settings = null;
+let hits = {};
+let stats = null;
+let online = true;
+let toastTimer = null;
+let qTimer = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const I18N = {
+    ru: {
+        "status.connecting": "подключение",
+        "status.online": "онлайн",
+        "status.offline": "офлайн",
+        "banner": "<b>Прокси не запущен.</b> Перезапусти менеджер.",
+        "nav.home": "Главная",
+        "nav.plugins": "Плагины",
+        "nav.settings": "Настройки",
+        "refresh.title": "Обновить",
+        "weblog.title": "Открыть лог в браузере",
+        "plugins.search": "Поиск по имени или описанию",
+        "toast.saved": "Сохранено",
+        "home.title": "Обзор",
+        "home.subtitle": "Сетевые плагины для Phoenix. Трафик обрабатывается локально.",
+        "origin.network": "сетевой",
+        "origin.custom": "свой",
+        "origin.external": "сторонний",
+        "plugin.openJournal": "Открыть журнал",
+        "plugin.back": "Все плагины",
+        "logs.title": "Журнал",
+        "logs.deleted": "Удалённые",
+        "logs.edited": "Правки",
+        "logs.all": "Все",
+        "logs.search": "Текст, автор, канал, сервер",
+        "logs.author": "Автор",
+        "logs.guild": "Сервер",
+        "logs.channel": "Канал",
+        "logs.from": "с",
+        "logs.to": "по",
+        "logs.reset": "Сбросить",
+        "logs.loading": "Загрузка…",
+        "logs.emptyDeleted": "Нет удалённых сообщений",
+        "logs.emptyEdited": "Нет правок",
+        "logs.emptyAll": "Нет сообщений",
+        "badge.deleted": "удалено",
+        "badge.edited": "изменено",
+        "badge.edit": "правка",
+        "badge.message": "сообщение",
+        "unknown": "неизвестный",
+        "file": "файл",
+        "noText": "(без текста)",
+        "empty": "(пусто)",
+        "nothing": "Нет плагинов",
+        "settings.system": "Система",
+        "settings.autostart": "Автозапуск с Windows",
+        "settings.autostartDesc": "Запускает Aviary при входе в Windows",
+        "settings.startMinimized": "Открывать свёрнутым",
+        "settings.startMinimizedDesc": "Запуск в трее, открытие по Ctrl+Alt+P",
+        "settings.notifications": "Уведомления",
+        "settings.notificationsDesc": "Уведомления в трее",
+        "settings.notifyDeletes": "Удалённые сообщения",
+        "settings.notifyEdits": "Правки",
+        "settings.language": "Язык",
+        "settings.languageDesc": "Язык интерфейса",
+        "external.reload": "Перезагрузить",
+        "external.hint": "Плагины кладутся в plugins\\external.",
+        "settings.updates": "Обновления",
+        "settings.checkUpdate": "Проверить",
+        "settings.checking": "Проверка…",
+        "settings.upToDate": "Установлена последняя версия",
+        "settings.updateAvailable": "Доступна версия {v}",
+        "settings.updateInstall": "Обновить",
+        "settings.updateInstalling": "Установка…",
+        "settings.updateStarting": "Загрузка обновления…",
+        "settings.updateRestart": "Устанавливаем — приложение перезапустится",
+        "settings.updateError": "Не удалось проверить обновления",
+        "settings.autoUpdate": "Устанавливать автоматически",
+        "settings.autoUpdateDesc": "Скачивать и ставить обновления в фоне",
+        "settings.changelog": "Журнал изменений",
+        "settings.noChanges": "Пока нет опубликованных релизов",
+        "settings.changelogError": "Не удалось загрузить журнал",
+        "settings.notes": "Что нового",
+        "settings.releasePage": "Открыть на GitHub",
+        "settings.allReleases": "Все релизы",
+        "settings.changelogLink": "Открыть на GitHub",
+    },
+    en: {
+        "status.connecting": "connecting",
+        "status.online": "online",
+        "status.offline": "offline",
+        "banner": "<b>Proxy offline.</b> Reopen the manager to restart it.",
+        "nav.home": "Home",
+        "nav.plugins": "Plugins",
+        "nav.settings": "Settings",
+        "refresh.title": "Refresh",
+        "weblog.title": "Open log in browser",
+        "plugins.search": "Find a plugin",
+        "toast.saved": "Saved",
+        "home.title": "Overview",
+        "home.subtitle": "Network plugins for Phoenix. Traffic stays local.",
+        "origin.network": "network",
+        "origin.custom": "custom",
+        "origin.external": "external",
+        "plugin.openJournal": "Open log",
+        "plugin.back": "All plugins",
+        "logs.title": "Journal",
+        "logs.deleted": "Deleted",
+        "logs.edited": "Edits",
+        "logs.all": "All",
+        "logs.search": "Text, author, channel, server",
+        "logs.author": "Author",
+        "logs.guild": "Server",
+        "logs.channel": "Channel",
+        "logs.from": "from",
+        "logs.to": "to",
+        "logs.reset": "Reset",
+        "logs.loading": "Loading…",
+        "logs.emptyDeleted": "No deleted messages",
+        "logs.emptyEdited": "No edits",
+        "logs.emptyAll": "No messages",
+        "badge.deleted": "deleted",
+        "badge.edited": "edited",
+        "badge.edit": "edit",
+        "badge.message": "message",
+        "unknown": "unknown",
+        "file": "file",
+        "noText": "(no text)",
+        "empty": "(empty)",
+        "nothing": "No plugins",
+        "settings.system": "System",
+        "settings.autostart": "Start with Windows",
+        "settings.autostartDesc": "Starts Aviary when you sign in to Windows",
+        "settings.startMinimized": "Start minimized",
+        "settings.startMinimizedDesc": "Starts in tray; Ctrl+Alt+P opens it",
+        "settings.notifications": "Notifications",
+        "settings.notificationsDesc": "Tray notifications",
+        "settings.notifyDeletes": "Deleted messages",
+        "settings.notifyEdits": "Edits",
+        "settings.language": "Language",
+        "settings.languageDesc": "Interface language",
+        "external.reload": "Reload",
+        "external.hint": "Plugins live in plugins\\external.",
+        "settings.updates": "Updates",
+        "settings.checkUpdate": "Check",
+        "settings.checking": "Checking…",
+        "settings.upToDate": "Up to date",
+        "settings.updateAvailable": "Version {v} is available",
+        "settings.updateInstall": "Update now",
+        "settings.updateInstalling": "Installing…",
+        "settings.updateStarting": "Downloading the update…",
+        "settings.updateRestart": "Installing — the app will restart",
+        "settings.updateError": "Could not check for updates",
+        "settings.autoUpdate": "Install automatically",
+        "settings.autoUpdateDesc": "Download and install updates in the background",
+        "settings.changelog": "Changelog",
+        "settings.noChanges": "No published releases yet",
+        "settings.changelogError": "Could not load the changelog",
+        "settings.notes": "What's new",
+        "settings.releasePage": "Open on GitHub",
+        "settings.allReleases": "All releases",
+        "settings.changelogLink": "Open on GitHub",
+    },
+};
+const LANG_KEY = "aviary.lang";
+let lang = "en";
+try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "ru" || saved === "en") lang = saved;
+} catch { }
+const t = key => (I18N[lang] && I18N[lang][key]) || I18N.ru[key] || key;
+
+function applyI18n() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(el => {
+        el.innerHTML = t(el.dataset.i18nHtml);
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(el => {
+        el.title = t(el.dataset.i18nTitle);
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+        el.placeholder = t(el.dataset.i18nPh);
+    });
+}
+applyI18n();
+
+const lmeta = (meta, key) => {
+    if (!meta) return "";
+    return lang === "en" && meta[key + "_en"] ? meta[key + "_en"] : (meta[key] || "");
+};
+
+async function setLang(value, persist) {
+    if (value !== "ru" && value !== "en") return;
+    lang = value;
+    try { localStorage.setItem(LANG_KEY, lang); } catch { }
+    applyI18n();
+    if (settings) settings.language = lang;
+    if (persist) {
+        try {
+            const res = await fetch("/api/settings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ language: lang }),
+            });
+            settings = await res.json();
+        } catch { setOnline(false); }
+    }
+    if (view === "home" && stats) renderHome();
+    else if (view === "plugins") {
+        if (detail) openPlugin(detail).catch(() => setOnline(false));
+        else if (cfg && manifest) renderPlugins();
+    } else if (view === "settings" && settings) renderSettings();
+}
+
+
+function fmt(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    if (isNaN(d)) return esc(ts);
+    const now = new Date();
+    const sameDay = d.toDateString() === now.toDateString();
+    return d.toLocaleString(lang === "en" ? "en-GB" : "ru-RU", sameDay
+        ? { hour: "2-digit", minute: "2-digit" }
+        : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+function hue(s) {
+    let h = 0;
+    for (const ch of String(s || "?")) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return h;
+}
+
+function avatar(name) {
+    const n = String(name || "?").trim();
+    const letter = (n[0] || "?").toUpperCase();
+    const h = hue(name);
+    return `<div class="av" style="background:linear-gradient(145deg,hsl(${h} 62% 52%),hsl(${(h + 42) % 360} 66% 46%))">${esc(letter)}</div>`;
+}
+
+function chan(r) {
+    const g = r.guild_name ? esc(r.guild_name) + " · " : "";
+    const c = r.channel_name ? "#" + esc(r.channel_name) : (r.channel_id ? "DM · " + esc(String(r.channel_id).slice(-6)) : "");
+    return `<span class="chan">${g}${c}</span>`;
+}
+
+function rowHtml(r) {
+    const del = !!r.deleted_at;
+    const ed = !del && !!r.edited_timestamp;
+    const badge = del ? `<span class="badge del">${t("badge.deleted")}</span>` : (ed ? `<span class="badge ed">${t("badge.edited")}</span>` : "");
+    const when = del ? fmt(r.deleted_at) : (ed ? fmt(r.edited_timestamp) : fmt(r.timestamp));
+    const atts = (r.attachments || []).map(a =>
+        `<a href="${esc(a.url)}" target="_blank" rel="noreferrer">${esc(a.filename || t("file"))}</a>`).join("");
+    return `<div class="msg">
+        ${avatar(r.author_name)}
+        <div class="body">
+            <div class="meta">
+                <span class="author">${esc(r.author_name || t("unknown"))}</span>
+                ${chan(r)}
+                ${badge}
+                <span class="time">${when}</span>
+            </div>
+            <div class="content">${esc(r.content) || `<span style="color:var(--faint)">${t("noText")}</span>`}</div>
+            ${atts ? `<div class="atts">${atts}</div>` : ""}
+        </div>
+    </div>`;
+}
+
+function editHtml(r) {
+    return `<div class="msg">
+        ${avatar(r.author_name)}
+        <div class="body">
+            <div class="meta">
+                <span class="author">${esc(r.author_name || t("unknown"))}</span>
+                ${chan(r)}
+                <span class="badge ed">${t("badge.edit")}</span>
+                <span class="time">${fmt(r.at)}</span>
+            </div>
+            <div class="content strike">${esc(r.old_content) || t("empty")}</div>
+            <div class="arrow">↓</div>
+            <div class="content">${esc(r.new_content) || t("empty")}</div>
+        </div>
+    </div>`;
+}
+
+const emptyIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
+function empty(text) { return `<div class="empty">${emptyIcon}${esc(text)}</div>`; }
+
+// ---------- api ----------
+async function loadList() {
+    if (!listEl) return;
+    const params = new URLSearchParams({ q: (qEl ? qEl.value : "").trim(), limit: "300" });
+    [["author", "fAuthor"], ["guild", "fGuild"], ["channel", "fChannel"],
+     ["date_from", "fFrom"], ["date_to", "fTo"]].forEach(([key, id]) => {
+        const el = $(id);
+        if (el && el.value.trim()) params.set(key, el.value.trim());
+    });
+    let rows;
+    if (kind === "edited") {
+        rows = await (await fetch("/api/edits?" + params)).json();
+        listEl.innerHTML = rows.length ? rows.map(editHtml).join("") : empty(t("logs.emptyEdited"));
+    } else {
+        params.set("kind", kind);
+        rows = await (await fetch("/api/messages?" + params)).json();
+        listEl.innerHTML = rows.length ? rows.map(rowHtml).join("")
+            : empty(kind === "deleted" ? t("logs.emptyDeleted") : t("logs.emptyAll"));
+    }
+}
+
+async function loadConfig() {
+    if (!manifest) manifest = await (await fetch("/api/plugins")).json();
+    cfg = await (await fetch("/api/config")).json();
+    renderPlugins();
+}
+
+async function loadHits() {
+    hits = await (await fetch("/api/hits")).json();
+    updateHitBadges();
+}
+
+async function reloadExternal() {
+    try {
+        await fetch("/api/plugins/reload", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: "{}",
+        });
+        manifest = null;
+        await loadConfig();
+        showToast(t("toast.saved"));
+    } catch {
+        setOnline(false);
+    }
+}
+
+async function loadSettings() {
+    settings = await (await fetch("/api/settings")).json();
+    if ((settings.language === "ru" || settings.language === "en") && settings.language !== lang) {
+        lang = settings.language;
+        try { localStorage.setItem(LANG_KEY, lang); } catch { }
+        applyI18n();
+    }
+    renderSettings();
+}
+
+// ---------- home ----------
+async function loadHome() {
+    stats = await (await fetch("/api/stats")).json();
+    renderHome();
+}
+
+function renderHome() {
+    if (!stats) return;
+    views.home.innerHTML = `
+        <div class="hero">
+            <h2>${t("home.title")}</h2>
+            <p>${t("home.subtitle")}</p>
+        </div>`;
+}
+
+// ---------- plugins ----------
+
+function switchHtml(plugin, key, checked, disabled) {
+    return `<label class="sw"><input type="checkbox" data-plugin="${plugin}" data-key="${key}"
+        ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}/><i></i></label>`;
+}
+
+function pluginCard(name, meta, noOpen) {
+    const p = (cfg.plugins && cfg.plugins[name]) || {};
+    const subs = (meta.subs || []).map(s => `
+        <div class="subrow ${p.enabled ? "" : "off"}">
+            <span class="grow">${esc(lmeta(s, "label"))}</span>
+            ${switchHtml(name, s.key, !!p[s.key], !p.enabled)}
+        </div>`).join("");
+    const originLabel = meta.origin === "vencord" ? "Vencord"
+        : meta.origin === "network" ? t("origin.network")
+        : meta.origin === "custom" ? t("origin.custom")
+        : meta.origin === "external" ? t("origin.external") : (meta.origin || "");
+    const origin = originLabel
+        ? `<span class="origin ${meta.origin === "vencord" ? "v" : ""} ${meta.origin === "external" ? "x" : ""}">${esc(originLabel)}</span>`
+        : "";
+    const status = meta.status && meta.status !== "loaded"
+        ? `<span class="statusbad">${esc(meta.status)}</span>` : "";
+    const locked = meta.status === "unsupported" || meta.status === "invalid";
+    return `<div class="pcard">
+        <div class="prow">
+            <div class="grow">
+                <div class="ptitle">${esc(meta.title)}<span class="phits" data-plugin="${name}"></span>${origin}${status}</div>
+                <div class="pdesc">${esc(lmeta(meta, "desc"))}</div>
+                ${meta.note ? `<div class="pnote">${esc(lmeta(meta, "note"))}</div>` : ""}
+                ${meta.screen && !noOpen ? `<button class="link popen" data-open="${name}">${t("plugin.openJournal")}</button>` : ""}
+            </div>
+            ${switchHtml(name, "enabled", !!p.enabled, locked)}
+        </div>
+        ${subs ? `<div class="subs">${subs}</div>` : ""}
+    </div>`;
+}
+
+let manifest = null;
+const FOLDERS_KEY = "aviary.folders";
+const folded = new Set(JSON.parse(localStorage.getItem(FOLDERS_KEY) || "[]"));
+
+function saveFolded() {
+    try { localStorage.setItem(FOLDERS_KEY, JSON.stringify([...folded])); } catch { }
+}
+
+function toggleFolder(id) {
+    if (folded.has(id)) folded.delete(id); else folded.add(id);
+    saveFolded();
+    renderPlugins();
+}
+
+function renderPlugins() {
+    if (!cfg || !manifest) return;
+    const q = (pqEl.value || "").trim().toLowerCase();
+    const match = p => !q || (p.title + " " + p.desc + " " + p.id + " " + (p.origin || ""))
+        .toLowerCase().includes(q);
+    let html = "";
+    (manifest.groups || []).forEach(g => {
+        const items = (manifest.plugins || []).filter(p => p.group === g.id && match(p));
+        if (!items.length) return;
+        const on = items.filter(p => (cfg.plugins[p.id] || {}).enabled).length;
+        const open = !!q || !folded.has(g.id);
+        const cards = open ? items.map(p => pluginCard(p.id, p)).join("") : "";
+        html += `<div class="folder">
+            <button class="folder-head" data-folder="${g.id}">
+                <svg class="chev ${open ? "open" : ""}" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>
+                <span class="fname">${esc(lmeta(g, "title"))}</span>
+                <span class="fcount">${on}/${items.length}</span>
+            </button>
+            ${g.id === "external" ? `<div class="extbar"><button class="link" id="extReload">${t("external.reload")}</button><span class="hint">${t("external.hint")}</span></div>` : ""}
+            ${open ? `<div class="folder-body">${cards}</div>` : ""}
+        </div>`;
+    });
+    plistEl.innerHTML = html || `<div class="empty">${t("nothing")}</div>`;
+    updateHitBadges();
+}
+
+function updateHitBadges() {
+    document.querySelectorAll(".phits").forEach(el => {
+        const n = (hits && hits[el.dataset.plugin]) || 0;
+        el.style.display = n ? "inline-block" : "none";
+        if (n) el.textContent = n + "×";
+    });
+}
+
+// ---------- plugin screens ----------
+let detail = null;
+
+function detailMeta(name) {
+    return (manifest && manifest.plugins || []).find(p => p.id === name) || null;
+}
+
+function logsScreenHtml() {
+    return `<div class="card logscreen">
+        <div class="loghead">
+            <h3>${t("logs.title")}</h3>
+            <div class="subtabs">
+                <button class="subtab active" data-kind="deleted">${t("logs.deleted")}</button>
+                <button class="subtab" data-kind="edited">${t("logs.edited")}</button>
+                <button class="subtab" data-kind="all">${t("logs.all")}</button>
+            </div>
+        </div>
+        <div class="tools">
+            <div class="search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="q" type="search" placeholder="${esc(t("logs.search"))}" />
+            </div>
+        </div>
+        <div class="filters">
+            <input id="fAuthor" type="text" placeholder="${esc(t("logs.author"))}" />
+            <input id="fGuild" type="text" placeholder="${esc(t("logs.guild"))}" />
+            <input id="fChannel" type="text" placeholder="${esc(t("logs.channel"))}" />
+            <label class="fdate">${esc(t("logs.from"))} <input id="fFrom" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" /></label>
+            <label class="fdate">${esc(t("logs.to"))} <input id="fTo" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" /></label>
+            <button class="btn" id="fReset" type="button">${t("logs.reset")}</button>
+        </div>
+        <div id="list"><div class="empty">${t("logs.loading")}</div></div>
+    </div>`;
+}
+
+function closePlugin() {
+    detail = null;
+    pdetailEl.innerHTML = "";
+    pdetailEl.classList.add("hidden");
+    ptoolsEl.classList.remove("hidden");
+    plistEl.classList.remove("hidden");
+    listEl = null;
+    qEl = null;
+    try { history.replaceState(null, "", "#plugins"); } catch { }
+}
+
+async function openPlugin(name) {
+    if (!manifest) {
+        try { await loadConfig(); }
+        catch { setOnline(false); return; }
+    }
+    const meta = detailMeta(name);
+    if (!meta || !meta.screen) return;
+    if (view !== "plugins") setView("plugins");
+    detail = name;
+    ptoolsEl.classList.add("hidden");
+    plistEl.classList.add("hidden");
+    pdetailEl.classList.remove("hidden");
+    pdetailEl.innerHTML = `
+        <button class="back" id="pback">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            ${t("plugin.back")}
+        </button>
+        <div id="phead">${pluginCard(name, meta, true)}</div>
+        ${meta.screen === "logs" ? logsScreenHtml() : ""}`;
+    $("pback").onclick = closePlugin;
+    try { history.replaceState(null, "", "#plugins/" + name); } catch { }
+
+    if (meta.screen === "logs") {
+        listEl = $("list");
+        qEl = $("q");
+        pdetailEl.querySelectorAll(".subtab").forEach(t => t.addEventListener("click", () => {
+            if (t.dataset.kind === kind) return;
+            kind = t.dataset.kind;
+            pdetailEl.querySelectorAll(".subtab").forEach(x => x.classList.toggle("active", x.dataset.kind === kind));
+            loadList().catch(() => setOnline(false));
+        }));
+        qEl.addEventListener("input", () => {
+            clearTimeout(qTimer);
+            qTimer = setTimeout(() => { loadList().catch(() => setOnline(false)); }, 250);
+        });
+        ["fAuthor", "fGuild", "fChannel", "fFrom", "fTo"].forEach(id => {
+            const el = $(id);
+            if (!el) return;
+            const run = () => {
+                clearTimeout(qTimer);
+                qTimer = setTimeout(() => { loadList().catch(() => setOnline(false)); }, 250);
+            };
+            el.addEventListener("input", run);
+            el.addEventListener("change", run);
+        });
+        const reset = $("fReset");
+        if (reset) reset.onclick = () => {
+            qEl.value = "";
+            ["fAuthor", "fGuild", "fChannel", "fFrom", "fTo"].forEach(id => {
+                const el = $(id);
+                if (el) el.value = "";
+            });
+            loadList().catch(() => setOnline(false));
+        };
+        await loadList().catch(() => setOnline(false));
+    }
+}
+
+function renderDetailHeader() {
+    if (!detail) return;
+    const meta = detailMeta(detail);
+    const head = $("phead");
+    if (meta && head) head.innerHTML = pluginCard(detail, meta, true);
+}
+
+// ---------- settings ----------
+const SETTING_ROWS = [
+    ["autostart", "settings.autostart", "settings.autostartDesc", []],
+    ["startMinimized", "settings.startMinimized", "settings.startMinimizedDesc", []],
+    ["notifications", "settings.notifications", "settings.notificationsDesc", [
+        ["notifyDeletes", "settings.notifyDeletes"],
+        ["notifyEdits", "settings.notifyEdits"],
+    ]],
+];
+
+function settingsSwitch(key, checked, disabled) {
+    return `<label class="sw"><input type="checkbox" data-setting="${key}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}/><i></i></label>`;
+}
+
+function renderSettings() {
+    if (!settings) return;
+    const cards = SETTING_ROWS.map(([key, title, desc, subs]) => {
+        const on = !!settings[key];
+        const subHtml = (subs || []).map(([sk, label]) => `
+            <div class="subrow ${on ? "" : "off"}">
+                <span class="grow">${esc(t(label))}</span>
+                ${settingsSwitch(sk, !!settings[sk], !on)}
+            </div>`).join("");
+        return `<div class="pcard">
+            <div class="prow">
+                <div class="grow">
+                    <div class="ptitle">${esc(t(title))}</div>
+                    <div class="pdesc">${esc(t(desc))}</div>
+                </div>
+                ${settingsSwitch(key, on, false)}
+            </div>
+            ${subHtml ? `<div class="subs">${subHtml}</div>` : ""}
+        </div>`;
+    }).join("");
+    views.settings.innerHTML = `<div class="group"><div class="gtitle">${t("settings.system")}</div>${cards}
+        <div class="pcard">
+            <div class="prow">
+                <div class="grow">
+                    <div class="ptitle">${t("settings.language")}</div>
+                    <div class="pdesc">${t("settings.languageDesc")}</div>
+                </div>
+                <div class="langseg" role="group">
+                    <button type="button" class="langopt ${lang === "en" ? "active" : ""}" data-lang="en">English</button>
+                    <button type="button" class="langopt ${lang === "ru" ? "active" : ""}" data-lang="ru">Русский</button>
+                </div>
+            </div>
+        </div>
+        ${updateCard()}
+    </div>
+    ${changelogCard()}`;
+    if (updateInfo === null && !updatePending) loadUpdate();
+    if (changelog === null && !changelogPending) loadChangelog();
+}
+
+let updateInfo = null;
+let updatePending = false;
+let updateInstalling = false;
+let changelog = null;
+let changelogPending = false;
+
+const RELEASES_PAGE = "https://github.com/xeraze/Aviary/releases";
+
+function updateCard() {
+    const info = updateInfo;
+    let status = t("settings.checking");
+    if (info) {
+        if (info.error) status = t("settings.updateError");
+        else if (info.available) status = t("settings.updateAvailable").replace("{v}", info.latest);
+        else status = t("settings.upToDate") + " · " + info.current;
+    }
+    let action;
+    if (updateInstalling) {
+        action = `<button class="btn auto" id="updInstall" disabled>${t("settings.updateInstalling")}</button>`;
+    } else if (info && info.available) {
+        action = `<button class="btn auto" id="updInstall">${t("settings.updateInstall")}</button>`;
+    } else {
+        action = `<button class="btn auto" id="updCheck" ${updatePending ? "disabled" : ""}>${t("settings.checkUpdate")}</button>`;
+    }
+    const notes = info && info.available && info.notes
+        ? `<div class="relhead"><span>${t("settings.notes")}</span>${info.page
+            ? `<a class="ext" href="${esc(info.page)}" target="_blank" rel="noreferrer">${t("settings.releasePage")}</a>` : ""}</div>
+           <pre class="relnotes">${esc(info.notes)}</pre>` : "";
+    const error = info && info.error ? `<div class="pnote">${esc(info.error)}</div>` : "";
+    return `<div class="pcard">
+        <div class="prow">
+            <div class="grow">
+                <div class="ptitle">${t("settings.updates")}</div>
+                <div class="pdesc">${esc(status)}</div>
+                ${error}
+            </div>
+            ${action}
+        </div>
+        ${notes}
+        <div class="subs">
+            <div class="subrow">
+                <span class="grow">
+                    <div>${t("settings.autoUpdate")}</div>
+                    <div class="pdesc">${t("settings.autoUpdateDesc")}</div>
+                </span>
+                ${settingsSwitch("autoUpdate", !!settings.autoUpdate, false)}
+            </div>
+        </div>
+    </div>`;
+}
+
+function changelogCard() {
+    let body;
+    if (changelogPending || changelog === null) {
+        body = `<div class="pdesc">${t("settings.checking")}</div>`;
+    } else if (changelog.error) {
+        body = `<div class="pdesc">${t("settings.changelogError")}</div>`;
+    } else if (!changelog.releases || !changelog.releases.length) {
+        body = `<div class="pdesc">${t("settings.noChanges")}</div>`;
+    } else {
+        body = changelog.releases.map((r, i) => `
+            <details class="rel" ${i === 0 ? "open" : ""}>
+                <summary><b>${esc(r.version)}</b><span class="muted">${esc(r.date)}${r.prerelease ? " · prerelease" : ""}</span></summary>
+                <pre class="relnotes">${esc(r.notes || t("empty"))}</pre>
+                ${r.url ? `<a class="ext" href="${esc(r.url)}" target="_blank" rel="noreferrer">${t("settings.changelogLink")}</a>` : ""}
+            </details>`).join("");
+    }
+    return `<div class="group"><div class="gtitle">${t("settings.changelog")}
+        <a class="ext" href="${RELEASES_PAGE}" target="_blank" rel="noreferrer">${t("settings.allReleases")}</a></div>
+        <div class="pcard">${body}</div></div>`;
+}
+
+async function loadChangelog() {
+    if (changelogPending) return;
+    changelogPending = true;
+    try {
+        changelog = await (await fetch("/api/changelog")).json();
+    } catch {
+        changelog = { releases: [], error: "offline" };
+    }
+    changelogPending = false;
+    if (view === "settings") renderSettings();
+}
+
+async function loadUpdate() {
+    if (updatePending) return;
+    updatePending = true;
+    updateInfo = null;
+    if (view === "settings") renderSettings();
+    try {
+        updateInfo = await (await fetch("/api/update")).json();
+    } catch {
+        updateInfo = { current: "", error: "offline" };
+    }
+    updatePending = false;
+    if (view === "settings") renderSettings();
+}
+
+async function installUpdate() {
+    if (updateInstalling) return;
+    updateInstalling = true;
+    showToast(t("settings.updateStarting"));
+    renderSettings();
+    try {
+        const res = await (await fetch("/api/update/install", { method: "POST", body: "{}" })).json();
+        if (!res.ok) {
+            updateInstalling = false;
+            updateInfo = Object.assign({}, updateInfo, { error: res.error || "failed" });
+            renderSettings();
+            return;
+        }
+        showToast(t("settings.updateRestart"));
+        renderSettings();
+    } catch {
+        updateInstalling = false;
+        setOnline(false);
+    }
+}
+
+// ---------- infra ----------
+function showToast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1200);
+}
+
+function setOnline(v) {
+    online = v;
+    statusEl.classList.toggle("off", !v);
+    statusText.textContent = v ? t("status.online") : t("status.offline");
+    bannerEl.classList.toggle("show", !v);
+    if (v) statusEl.querySelector(".dot").style.background = "var(--ok)";
+}
+
+function setView(next, skipLoad) {
+    if (next !== "plugins" && detail) closePlugin();
+    view = next;
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === next));
+    Object.entries(views).forEach(([name, el]) => {
+        el.classList.toggle("hidden", name !== next);
+        if (name === next) {
+            el.classList.remove("view-enter");
+            void el.offsetWidth;
+            el.classList.add("view-enter");
+        }
+    });
+    try { history.replaceState(null, "", "#" + next); } catch { }
+    if (skipLoad) return;
+    if (next === "home") loadHome().catch(() => setOnline(false));
+    else if (next === "plugins") {
+        if (!cfg) loadConfig().catch(() => setOnline(false));
+        else renderPlugins();
+        loadHits().catch(() => { });
+    } else if (next === "settings") {
+        if (!settings) loadSettings().catch(() => setOnline(false));
+        else renderSettings();
+    }
+}
+
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    if (t.dataset.view === view) {
+        if (view === "plugins" && detail) closePlugin();
+        return;
+    }
+    setView(t.dataset.view);
+}));
+
+pqEl.addEventListener("input", () => { if (cfg) renderPlugins(); });
+
+views.plugins.addEventListener("click", e => {
+    const open = e.target.closest("[data-open]");
+    if (open) { openPlugin(open.dataset.open); return; }
+    if (e.target.closest("#extReload")) { reloadExternal(); return; }
+    const head = e.target.closest(".folder-head");
+    if (head) toggleFolder(head.dataset.folder);
+});
+
+views.plugins.addEventListener("change", async e => {
+    const el = e.target;
+    if (!el || el.type !== "checkbox" || !el.dataset.plugin) return;
+    if (!cfg || !cfg.plugins[el.dataset.plugin]) return;
+    cfg.plugins[el.dataset.plugin][el.dataset.key] = el.checked;
+    renderPlugins();
+    renderDetailHeader();
+    try {
+        const res = await fetch("/api/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ plugins: cfg.plugins }),
+        });
+        cfg = await res.json();
+        renderPlugins();
+        renderDetailHeader();
+        showToast(t("toast.saved"));
+    } catch {
+        setOnline(false);
+    }
+});
+
+views.settings.addEventListener("click", async e => {
+    const langButton = e.target.closest("[data-lang]");
+    if (langButton && settings) await setLang(langButton.dataset.lang, true);
+    if (e.target.closest("#updCheck")) {
+        updateInfo = null;
+        changelog = null;
+        await loadUpdate();
+        if (changelog === null) loadChangelog();
+        return;
+    }
+    if (e.target.closest("#updInstall")) {
+        await installUpdate();
+    }
+});
+
+views.settings.addEventListener("change", async e => {
+    const el = e.target;
+    if (!el || !settings) return;
+    if (el.type !== "checkbox" || !el.dataset.setting) return;
+    const key = el.dataset.setting;
+    settings[key] = el.checked;
+    renderSettings();
+    try {
+        const res = await fetch("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ [key]: el.checked }),
+        });
+        settings = await res.json();
+        renderSettings();
+        showToast(t("toast.saved"));
+    } catch {
+        setOnline(false);
+    }
+});
+
+$("refresh").addEventListener("click", () => refreshAll());
+$("weblog").addEventListener("click", () => window.open("/panel#plugins/messageLogger", "_blank"));
+
+async function refreshAll() {
+    try {
+        setOnline(true);
+        if (!cfg) await loadConfig();
+        if (!settings) await loadSettings();
+        await loadHits();
+        if (view === "home") await loadHome();
+        else if (view === "plugins") {
+            if (detail) await loadList();
+            else renderPlugins();
+        }
+        else if (view === "settings") renderSettings();
+    } catch {
+        setOnline(false);
+    }
+}
+
+async function tick() {
+    if (document.hidden) return;
+    try {
+        setOnline(true);
+        if (view === "home") await loadHome();
+        else if (view === "plugins") {
+            await loadHits();
+            if (detail && qEl && !qEl.value.trim()) await loadList();
+        }
+    } catch {
+        setOnline(false);
+    }
+}
+
+(async function init() {
+    try { await loadSettings(); } catch { setOnline(false); }
+    const hash = (location.hash || "").replace("#", "");
+    let start = "home";
+    let screen = null;
+    if (hash === "logs") { start = "plugins"; screen = "messageLogger"; }
+    else if (hash.startsWith("plugins/")) { start = "plugins"; screen = hash.slice("plugins/".length); }
+    else if (["home", "plugins", "settings"].includes(hash)) start = hash;
+    setView(start, true);
+    if (screen) {
+        try { await loadConfig(); } catch { setOnline(false); }
+        await openPlugin(screen);
+    }
+    await refreshAll();
+    setInterval(tick, 3000);
+    setInterval(() => { if (!online) refreshAll(); }, 3000);
+})();
+</script>
+</body>
+</html>
